@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knight's Tour dan LMIS</title>
+<meta name="claude:search" content="Website tugas praktikum desain dan analisis algoritma berisi dua program: Knight's Tour pada papan catur pixel art (open dan closed tour, rute kuda digambar sebagai garis dan dianimasikan) dan Longest/Largest Monotonically Increasing Subsequence dengan tabel dynamic programming dan metode binary search. Pengguna memilih kotak awal, ukuran papan, kecepatan animasi, atau memasukkan barisan angka sendiri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Silkscreen&family=Work+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#knight">
+      <canvas id="logo" width="22" height="22" aria-hidden="true"></canvas>
+      <span>Praktikum DAA</span>
+    </a>
+    <nav class="tabs" aria-label="Bagian">
+      <a href="#knight" data-tab="knight">Knight's Tour</a>
+      <a href="#lmis" data-tab="lmis">LMIS</a>
+      <a href="#teori" data-tab="teori">Penjelasan</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ===================== KNIGHT'S TOUR ===================== -->
+<section id="view-knight" class="view">
+  <div class="wrap">
+    <div class="head">
+      <h1>Knight's Tour</h1>
+      <p>Klik kotak mana saja untuk menaruh kuda, pilih open atau closed tour, lalu tekan <b>Cari rute</b>. Kuda akan berjalan mengunjungi semua kotak tepat satu kali, dan rutenya digambar sebagai garis.</p>
+    </div>
+    <div class="kt">
+      <div class="stage">
+        <canvas id="board" aria-label="Papan catur Knight's Tour"></canvas>
+        <div class="readout" id="readout" aria-live="polite">Klik kotak untuk memilih posisi awal kuda.</div>
+      </div>
+      <aside class="panel">
+        <fieldset>
+          <legend>Jenis tour</legend>
+          <div class="seg" role="radiogroup">
+            <label><input type="radio" name="tour" value="open" checked><span>Open tour</span></label>
+            <label><input type="radio" name="tour" value="closed"><span>Closed tour</span></label>
+          </div>
+          <p class="hint" id="tourHint">Open: berakhir di kotak mana saja.</p>
+        </fieldset>
+        <div class="row2">
+          <label class="field">Ukuran papan
+            <select id="size">
+              <option value="5">5 x 5</option><option value="6">6 x 6</option><option value="7">7 x 7</option>
+              <option value="8" selected>8 x 8</option><option value="10">10 x 10</option><option value="12">12 x 12</option>
+            </select>
+          </label>
+          <label class="field">Kotak awal
+            <input id="startSq" value="a8" spellcheck="false" autocomplete="off">
+          </label>
+        </div>
+        <div class="btns">
+          <button id="solve" class="primary">Cari rute</button>
+          <button id="randStart">Kotak acak</button>
+        </div>
+        <div class="player">
+          <button id="first" aria-label="Ke awal">|◀</button>
+          <button id="prev" aria-label="Mundur satu langkah">◀</button>
+          <button id="play" class="primary" aria-label="Putar">Putar</button>
+          <button id="next" aria-label="Maju satu langkah">▶</button>
+          <button id="last" aria-label="Ke akhir">▶|</button>
+        </div>
+        <label class="field">Langkah <output id="stepOut">0 / 0</output>
+          <input type="range" id="scrub" min="0" max="0" value="0">
+        </label>
+        <label class="field">Kecepatan <output id="speedOut">6</output>
+          <input type="range" id="speed" min="1" max="10" value="6">
+        </label>
+        <fieldset>
+          <legend>Tampilan</legend>
+          <div class="row2">
+            <label class="field">Isi kotak
+              <select id="mark">
+                <option value="num" selected>Nomor langkah</option>
+                <option value="x">Tanda X</option>
+                <option value="none">Kosong</option>
+              </select>
+            </label>
+            <label class="field">Tema papan
+              <select id="theme">
+                <option value="green" selected>Hijau</option>
+                <option value="pink">Pink</option>
+                <option value="mono">Hitam putih</option>
+                <option value="sketch">Sketsa (seperti soal)</option>
+              </select>
+            </label>
+          </div>
+          <label class="check"><input type="checkbox" id="showLines" checked> Gambar garis rute</label>
+          <label class="check"><input type="checkbox" id="showMoves"> Tampilkan langkah yang mungkin</label>
+        </fieldset>
+        <dl class="stats" id="stats"></dl>
+      </aside>
+    </div>
+    <div class="moves">
+      <div class="moves-head">
+        <h2>Urutan langkah</h2>
+        <button id="copyMoves" class="small">Salin</button>
+      </div>
+      <ol id="moveList" class="movelist"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LMIS ===================== -->
+<section id="view-lmis" class="view" hidden>
+  <div class="wrap">
+    <div class="head">
+      <h1>Largest Monotonically Increasing Subsequence</h1>
+      <p>Masukkan barisan, lalu program mencari subbarisan naik terpanjang. Urutan elemen tetap, tapi elemen tidak harus bersebelahan.</p>
+    </div>
+    <div class="lm">
+      <div class="panel">
+        <label class="field">Barisan (pisahkan dengan koma atau spasi, boleh angka negatif, desimal, atau huruf)
+          <textarea id="seq" rows="3" spellcheck="false">5 2 8 6 3 6 9 7</textarea>
+        </label>
+        <div class="btns wrapbtn">
+          <button id="lmSolve" class="primary">Cari LMIS</button>
+          <button id="lmExample">Contoh</button>
+          <button id="lmClear">Kosongkan</button>
+          <label class="filebtn">Buka file .txt/.csv<input type="file" id="lmFile" accept=".txt,.csv,text/plain"></label>
+        </div>
+        <fieldset>
+          <legend>Barisan acak</legend>
+          <div class="row3">
+            <label class="field">Panjang <input type="number" id="rLen" value="12" min="1" max="100000"></label>
+            <label class="field">Min <input type="number" id="rMin" value="1"></label>
+            <label class="field">Maks <input type="number" id="rMax" value="50"></label>
+          </div>
+          <button id="lmRandom">Buat acak</button>
+        </fieldset>
+        <fieldset>
+          <legend>Pengaturan</legend>
+          <div class="seg" role="radiogroup">
+            <label><input type="radio" name="strict" value="1" checked><span>Naik tegas (&lt;)</span></label>
+            <label><input type="radio" name="strict" value="0"><span>Tidak turun (≤)</span></label>
+          </div>
+          <div class="seg">
+            <label><input type="radio" name="dir" value="inc" checked><span>Naik</span></label>
+            <label><input type="radio" name="dir" value="dec"><span>Turun</span></label>
+          </div>
+          <div class="seg">
+            <label><input type="radio" name="algo" value="dp" checked><span>DP O(n²)</span></label>
+            <label><input type="radio" name="algo" value="bs"><span>Binary search O(n log n)</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="result">
+        <div class="answer" id="lmAnswer"></div>
+        <div class="bars" id="lmBars" aria-label="Grafik barisan"></div>
+        <div class="steps">
+          <div class="moves-head">
+            <h2 id="stepTitle">Langkah demi langkah</h2>
+            <div class="player mini">
+              <button id="lmPrev" aria-label="Langkah sebelumnya">◀</button>
+              <button id="lmPlay" class="primary">Putar</button>
+              <button id="lmNext" aria-label="Langkah berikutnya">▶</button>
+              <button id="lmAll" class="small">Lihat semua</button>
+            </div>
+          </div>
+          <p class="explain" id="lmExplain"></p>
+          <div class="scroll"><table id="lmTable" class="grid"></table></div>
+        </div>
+        <details class="alls" id="lmAllsBox">
+          <summary id="lmAllsSum">Semua LMIS</summary>
+          <ol id="lmAlls"></ol>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TEORI ===================== -->
+<section id="view-teori" class="view" hidden>
+  <div class="wrap prose">
+    <h1>Penjelasan algoritma</h1>
+
+    <h2>1. Knight's Tour: heuristik Warnsdorff dengan backtracking</h2>
+    <p>Papan dilihat sebagai graf: tiap kotak adalah simpul, dan dua kotak terhubung jika kuda bisa melompat di antaranya (gerak L: 2 + 1). Knight's tour adalah <b>lintasan Hamilton</b> pada graf ini. Open tour boleh berakhir di mana saja, sedangkan closed tour harus berakhir di kotak yang menyerang kotak awal, sehingga membentuk <b>siklus Hamilton</b>.</p>
+    <p>Mencari lintasan Hamilton secara umum mahal (backtracking murni bisa mencoba hingga 8<sup>64</sup> cabang), jadi program memakai <b>aturan Warnsdorff (1823)</b>: dari kotak sekarang, lompat ke kotak yang punya paling sedikit langkah lanjutan yang belum dikunjungi. Kotak yang "sulit dijangkau" dihabiskan lebih dulu, sehingga kuda jarang terjebak.</p>
+    <pre><code>tour(start):
+  path = [start]; tandai start
+  selama panjang path &lt; N*N:
+    kandidat = langkah sah ke kotak yang belum dikunjungi
+    jika kandidat kosong: gagal (coba lagi dengan pemecah seri lain)
+    pilih kandidat dengan derajat terkecil
+      seri dipecah: open   -> kotak terjauh dari pusat
+                    closed -> lookahead derajat terkecil, lalu terdekat ke start
+    pindah ke kandidat itu, tandai
+  closed tour: sah jika kotak terakhir menyerang start
+jika semua percobaan gagal: backtracking DFS dengan urutan Warnsdorff</code></pre>
+    <ul>
+      <li><b>Kompleksitas:</b> satu percobaan Warnsdorff memeriksa paling banyak 8 langkah dan 8 tetangga untuk setiap kotak, jadi O(N²). Untuk 8x8 rute ditemukan dalam hitungan milidetik dari semua 64 kotak, baik open maupun closed (sudah diuji otomatis).</li>
+      <li><b>Closed tour:</b> hanya ada pada papan N genap dengan N ≥ 6 (teorema Schwenk). Jika dari kotak tertentu heuristik tidak berhasil, program memakai sifat siklus: siklus Hamilton dari kotak lain bisa diputar supaya dimulai di kotak pilihan.</li>
+      <li><b>Papan ganjil:</b> kuda selalu berpindah warna kotak, jadi pada 5x5 dan 7x7 tour hanya bisa dimulai dari kotak berwarna sama dengan pojok. Program langsung memberi tahu hal ini.</li>
+    </ul>
+
+    <h2>2. LMIS: dynamic programming O(n²)</h2>
+    <p>Misalkan <code>L[i]</code> adalah panjang subbarisan naik terpanjang yang <b>berakhir di elemen ke-i</b>. Setiap elemen sebelumnya yang lebih kecil bisa disambung:</p>
+    <pre><code>L[i] = 1 + max{ L[j] : 0 ≤ j &lt; i dan a[j] &lt; a[i] }   (L[i] = 1 jika tidak ada j)
+P[i] = j yang memberi nilai maksimum               (untuk menelusuri jawaban)
+jawaban = max L[i]; telusuri P dari indeks itu ke belakang</code></pre>
+    <p>Ada dua perulangan bersarang, jadi waktunya O(n²) dan memorinya O(n). Tabel L dan P ditampilkan lengkap di tab LMIS, beserta penjelasan setiap perbandingan.</p>
+
+    <h2>3. LMIS: patience sorting dan binary search O(n log n)</h2>
+    <p>Simpan <code>tails[k]</code> = elemen akhir terkecil dari subbarisan naik sepanjang k+1. Array ini selalu terurut, sehingga posisi setiap elemen baru bisa dicari dengan binary search.</p>
+    <pre><code>untuk setiap a[i]:
+  k = posisi pertama dengan tails[k] ≥ a[i]   (binary search)
+  jika k = panjang tails: tambahkan a[i]   (subbarisan bertambah panjang)
+  selain itu: tails[k] = a[i]               (akhir yang lebih kecil, lebih mudah disambung)
+  prev[i] = tails[k-1]                       (untuk rekonstruksi)
+panjang LMIS = panjang tails</code></pre>
+    <p>Setiap elemen butuh O(log n) perbandingan, total O(n log n). Barisan 200.000 angka selesai dalam kurang dari satu detik.</p>
+
+    <h2>Asumsi dan fleksibilitas</h2>
+    <ul>
+      <li>"Monotonically increasing" diartikan <b>naik tegas</b> (a[j] &lt; a[i]) secara bawaan. Jika dosen memakai arti tidak turun (a[j] ≤ a[i]), pilih opsi itu di pengaturan.</li>
+      <li>Input bisa diketik, ditempel, dibuat acak, atau dibaca dari file .txt/.csv. Huruf dan kata dibandingkan secara alfabetis.</li>
+      <li>Program juga menghitung <b>banyaknya</b> LMIS berbeda dan menampilkan daftarnya (sampai 50).</li>
+      <li>Kedua algoritma diuji otomatis terhadap brute force pada 12.000 barisan acak (file <code>tests/</code>).</li>
+    </ul>
+
+    <h2>Kredit aset</h2>
+    <p>Sprite kuda, pola bingkai papan, label petak dan palet warna diambil dari <a href="https://devilsworkshop.itch.io/pixel-art-chess-asset-pack">Pixel Art Chess Asset Pack</a> oleh Ajay Karat | Devil's Work.shop (lisensi CC0 1.0, kredit dicantumkan sebagai penghargaan). Font: Pixelify Sans, Silkscreen dan Work Sans dari Google Fonts.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">Aset pixel chess: Ajay Karat | Devil's Work.shop (CC0). Kode program ditulis untuk Tugas Praktikum Desain dan Analisis Algoritma.</div>
+</footer>
+
+<script src="js/knight-tour.js"></script>
+<script src="js/lmis.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/app-knight.js"></script>
+<script src="js/app-lmis.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
