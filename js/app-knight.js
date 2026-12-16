@@ -270,7 +270,8 @@
       lis[i].className = s === st.step ? 'cur' : s < st.step ? 'done' : 'future';
     }
     var cur = $('moveList').querySelector('.cur');
-    if (cur && st.playing && cur.scrollIntoViewIfNeeded) cur.scrollIntoViewIfNeeded(false);
+    var ol = $('moveList');
+    if (cur && st.playing) ol.scrollTop = cur.offsetTop - ol.offsetTop - ol.clientHeight / 2;
   }
 
   function refresh() { draw(); updateTexts(); markMoveList(); }
