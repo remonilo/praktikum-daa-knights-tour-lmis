@@ -1,4 +1,4 @@
-# Praktikum DAA: Knight's Tour dan LMIS
+# Praktikum Teori Graf: Knight's Tour dan LMIS
 
 Website statis (HTML, CSS, JavaScript tanpa library) untuk dua tugas praktikum:
 
